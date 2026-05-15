@@ -40,7 +40,7 @@ typedef struct
     u32 startCoin;              // The starting amount of coin the player has
     u32 startExperience;        // The starting amount of experience the player has
     u8  startLevel;             // The starting level of the player
-    u8  startEquipment[8];      // The starting equipment of the player
+    u8  startEquipment[8];      // The starting equipment of the player: weapon, head, chest, hands, feet, shield, accessory, magic
     u8  startInventory[251];    // The starting inventory of the player
 } SYSDAT_PLAYERCONFIG;
 ```
@@ -65,7 +65,7 @@ typedef struct
 typedef struct
 {
     u8 IDs[32];                         // The IDs of spells in the slots
-    u8 levelRequired[32];               // The level required to unlock the spell in the slot.
+    u8 levelRequired[32];               // The level required to unlock the spell in the slot. When > 100, learn be event is enabled and level required = levelRequired % 100.
 } SYSDAT_SPELLDATA;
 ```
 
@@ -90,14 +90,19 @@ typedef struct
 } SYSDAT_MESSAGETEXT;
 
 typedef struct
-{
-    SYSDAT_MESSAGETEXT messages[13];    // More than the amount required? Very odd...
+{                                    // Editable messages for: 
+    SYSDAT_MESSAGETEXT messages[9]; // sealed, locked, wrong key, nothing happens, not enough mp, level increased, magic learned, strength increased, magic increased 
 } SYSDAT_MESSAGESA;
 
 typedef struct
-{
-    SYSDAT_MESSAGETEXT messages[3];     // Extra messages, for some reason not stored above. ONLY 12 MESSAGES ARE USABLE IN SOM!!!!!!!
+{                                   // Not available to edit in SoM. Save data messages.
+    SYSDAT_MESSAGETEXT messages[3]; // Saving, Save Complete, Loading, Load Complete
 } SYSDAT_MESSAGESB;
+
+typedef struct
+{                                   // Editable messages for:
+    SYSDAT_MESSAGETEXT messages[3]; // nothing inside, seems to be dead, unlocked with key
+} SYSDAT_MESSAGESC;
 ```
 
 ### Counters
@@ -119,11 +124,12 @@ typedef struct
     u8 enableDash;                          // If dashing is enabled for the game                               0x000000FE
     u8 padx00FF;                            // Unused ? Always 0.                                               0x000000FF
     SYSDAT_PLAYERSPEEDS playerSpeed;        // Settings for player speed.                                       0x00000100
-    u8 padx010A;                            // Maybe not padding, this actually unaligns the data...            0x0000010A
+    u4 levelingType;                        // 0-4: KF 1, KF 2, Balanced, Soldier, Magician                     0x0000010A
     SYSDAT_CLASSDATA classData;             // Class name data, including the row/column tier values            0x0000010B
     SYSDAT_SPELLDATA spellData;             // Spell unlock data.                                               0x00000292
     SYSDAT_MENUCONF menuConfiguration;      // Configuration for the menus/GUIs                                 0x000002D2
-    SYSDAT_MESSAGESA messagesA;             // Block of 13 on screen messages. More than editable?              0x000002D8
+    SYSDAT_MESSAGESA messagesA;             // Block of 9 on screen messages.                                   0x000002D8
+    SYSDAT_MESSAGESB messagesB;             // Block of 4 messages for saving. Unable to edit in SoM.           0x00000449
     char coinSymbol[3];                     // 'COIN' symbol. 1 S-JIS + null terminator.                        0x000004ED
     SYSDAT_PLAYERCONFIG playerConfig;       // Initial player configuration (standard)                          0x000004F0
     SYSDAT_PLAYERCONFIG playerDebugConfig;  // Initial player configuration (debug)                             0x00000604
@@ -132,7 +138,7 @@ typedef struct
     u8 padx8319;                            // Unused? Always 0.                                                0x00008319
     u16 sounds[16];                         // Event callable sound IDs.                                        0x0000831A
     char menuBackground[38];                // Menu background filename.                                        0x0000833A
-    SYSDAT_MESSAGESB messagesB;             // Block of 3  on screen messages. More than editable?              0x00008360
+    SYSDAT_MESSAGESC messagesC;             // Block of 3 on screen messages.                                   0x00008360
     u8 menuSoundType;                       // ID of menu sound set to use.                                     0x000083DB
     u8 padx83DC;                            // Unused? Always 0.                                                0x000083DC
 } SYSDAT_LAYOUT;
